@@ -1,0 +1,36 @@
+import requests
+import json
+username = 'admin' #hidden for security reasons
+apiKey = 'XxXxXxXxXxXxXxXxXxXxXxXxXxXxXx' #hidden for security reasons
+base_url= 'https://unts.servicenowservices.com/api/now/table/sys_user' 
+def get_username_info(euid):
+    url = f"{base_url}?user_name={euid}"
+    response = requests.get(url, auth=(username, apiKey) )
+    if response.status_code == 200:
+        euid_data = response.json()
+        return euid_data
+    else:
+        return None
+
+euid_user = input('Enter user EUID: ')
+data = get_username_info(euid_user)
+person_name = data['result'][0]['name']
+
+department = data['result'][0]['department']['link']
+value= data['result'][0]['department']['value']
+
+
+response2 = requests.get(department, auth=(username, apiKey))
+data2 = response2.json()
+
+support_group = data2['result']['u_desktop_support_group']['link']
+
+
+response3 = requests.get(support_group, auth=(username, apiKey))
+data3 = response3.json()
+manager= data3['result']['manager']['link']
+response4 = requests.get(manager, auth=(username, apiKey))
+data4 = response4.json()
+Manager_name= data4['result']['name']
+print(f"{person_name} IT's Support Manager is {Manager_name}")
+
